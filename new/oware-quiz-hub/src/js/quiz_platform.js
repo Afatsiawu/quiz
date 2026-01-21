@@ -32,7 +32,94 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('join-quiz-btn')) {
         document.getElementById('join-quiz-btn').addEventListener('click', joinQuiz);
     }
+
+    // Load recent quizzes on dashboard
+    loadRecentQuizzes();
 });
+
+/**
+ * Load and display recent quizzes on the dashboard
+ */
+function loadRecentQuizzes() {
+    const container = document.getElementById('recent-quizzes-container');
+    if (!container) return;
+
+    const recentQuizzes = JSON.parse(localStorage.getItem('recentQuizzes') || '[]');
+    const emptyState = container.querySelector('.empty-state');
+
+    if (recentQuizzes.length === 0) {
+        if (emptyState) emptyState.style.display = 'block';
+        return;
+    }
+
+    if (emptyState) emptyState.style.display = 'none';
+
+    // Clear existing cards (excluding empty state)
+    container.querySelectorAll('.recent-quiz-card').forEach(card => card.remove());
+
+    recentQuizzes.forEach(quiz => {
+        const quizCard = document.createElement('div');
+        quizCard.className = 'recent-quiz-card';
+
+        const categoryIcon = getCategoryIcon(quiz.category || 'General');
+
+        quizCard.innerHTML = `
+            <div class="quiz-card-header" style="background-color: ${getCategoryColor(quiz.category || 'General')}">
+                <i class="fas ${categoryIcon}"></i>
+            </div>
+            <div class="quiz-card-body">
+                <h3>${quiz.title}</h3>
+                <p>Created by: ${quiz.createdBy}</p>
+                <div class="quiz-card-footer">
+                    <span><i class="fas fa-clock"></i> ${quiz.timeLimit} min</span>
+                    <button class="btn-primary-sm" onclick="startQuiz('${quiz.code}')">Start Quiz</button>
+                </div>
+            </div>
+        `;
+
+        container.appendChild(quizCard);
+    });
+}
+
+/**
+ * Get a color based on quiz category
+ * @param {string} category
+ * @returns {string} - Hex color code
+ */
+function getCategoryColor(category) {
+    const colors = {
+        'Science': '#3498db',
+        'History': '#e67e22',
+        'Technology': '#2ecc71',
+        'General': '#9b59b6'
+    };
+    return colors[category] || colors['General'];
+}
+
+/**
+ * Get an icon based on quiz category
+ * @param {string} category
+ * @returns {string} - Font Awesome icon class
+ */
+function getCategoryIcon(category) {
+    const icons = {
+        'Science': 'fa-flask',
+        'History': 'fa-landmark',
+        'Technology': 'fa-laptop-code',
+        'General': 'fa-globe'
+    };
+    return icons[category] || icons['General'];
+}
+
+/**
+ * Dummy function to start a quiz
+ * @param {string} code
+ */
+function startQuiz(code) {
+    showNotification(`Starting quiz with code: ${code}`, 'success');
+    // In a real app, this would redirect to the quiz page
+    // window.location.href = `quizpage.html?code=${code}`;
+}
 
 /**
  * Initialize theme toggle functionality
@@ -600,6 +687,7 @@ function joinQuiz() {
 
         // Save code to recent codes
         saveRecentCode(code);
+        saveRecentQuiz(quiz);
 
         // Redirect to quiz page (would be implemented in a real app)
         setTimeout(() => {
@@ -612,6 +700,18 @@ function joinQuiz() {
 
         // Save code to recent codes
         saveRecentCode(code);
+        const demoQuiz = {
+            code,
+            title: `Demo Quiz ${code}`,
+            description: 'This is a demo quiz.',
+            timeLimit: 10,
+            createdBy: 'Demo',
+            questions: {
+                multipleChoice: [],
+                theory: []
+            }
+        };
+        saveRecentQuiz(demoQuiz);
 
         // Redirect to demo quiz
         setTimeout(() => {
@@ -619,6 +719,25 @@ function joinQuiz() {
         }, 1500);
     }
 }
+
+/**
+ * Save a quiz to the recent quizzes list
+ * @param {object} quiz - The quiz object to save
+ */
+function saveRecentQuiz(quiz) {
+    let recentQuizzes = JSON.parse(localStorage.getItem('recentQuizzes') || '[]');
+
+    // Avoid duplicates by checking quiz code
+    if (!recentQuizzes.some(q => q.code === quiz.code)) {
+        recentQuizzes.unshift(quiz);
+    }
+
+    // Keep only the most recent 3 quizzes
+    recentQuizzes = recentQuizzes.slice(0, 3);
+
+    localStorage.setItem('recentQuizzes', JSON.stringify(recentQuizzes));
+}
+
 
 /**
  * Save a code to recent codes list

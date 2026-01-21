@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oware Quiz Hub - Knowledge Hub</title>
     <link rel="stylesheet" href="../styles/quiz_platform.css">
+    <link rel="stylesheet" href="../styles/recent-quizzes.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -172,8 +173,9 @@
                                 <h2>Recent Quizzes</h2>
                                 <a href="#" class="view-all">View All</a>
                             </div>
-                            <div class="quiz-cards">
-                                <div class="empty-state">
+                            <div class="quiz-cards" id="recent-quizzes-container">
+                                <!-- Recent quizzes will be dynamically inserted here -->
+                                <div class="empty-state" style="display: none;">
                                     <img src="/public/images/empty-quiz.svg" alt="No quizzes" class="empty-icon">
                                     <p>You haven't taken any quizzes yet.</p>
                                     <button class="btn-primary" onclick="showSection('enter-code')">Join a Quiz</button>
